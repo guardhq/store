@@ -1,0 +1,187 @@
+{
+  "name": "@guardhq/store",
+  "version": "1.0.0",
+  "description": "Stores, settings panel, UI and utils shared by the guardhq Discord bots.",
+  "type": "module",
+  "main": "./build/index.cjs",
+  "module": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      },
+      "require": {
+        "types": "./build/index.d.cts",
+        "default": "./build/index.cjs"
+      }
+    },
+    "./jobs": {
+      "import": {
+        "types": "./build/jobs.d.ts",
+        "default": "./build/jobs.js"
+      },
+      "require": {
+        "types": "./build/jobs.d.cts",
+        "default": "./build/jobs.cjs"
+      }
+    },
+    "./discord": {
+      "import": {
+        "types": "./build/discord.d.ts",
+        "default": "./build/discord.js"
+      },
+      "require": {
+        "types": "./build/discord.d.cts",
+        "default": "./build/discord.cjs"
+      }
+    },
+    "./schema": {
+      "import": {
+        "types": "./build/schema.d.ts",
+        "default": "./build/schema.js"
+      },
+      "require": {
+        "types": "./build/schema.d.cts",
+        "default": "./build/schema.cjs"
+      }
+    },
+    "./emojis": {
+      "import": {
+        "types": "./build/emojis.d.ts",
+        "default": "./build/emojis.js"
+      },
+      "require": {
+        "types": "./build/emojis.d.cts",
+        "default": "./build/emojis.cjs"
+      }
+    },
+    "./ui": {
+      "import": {
+        "types": "./build/ui.d.ts",
+        "default": "./build/ui.js"
+      },
+      "require": {
+        "types": "./build/ui.d.cts",
+        "default": "./build/ui.cjs"
+      }
+    },
+    "./utils": {
+      "import": {
+        "types": "./build/utils.d.ts",
+        "default": "./build/utils.js"
+      },
+      "require": {
+        "types": "./build/utils.d.cts",
+        "default": "./build/utils.cjs"
+      }
+    },
+    "./settings": {
+      "import": {
+        "types": "./build/settings.d.ts",
+        "default": "./build/settings.js"
+      },
+      "require": {
+        "types": "./build/settings.d.cts",
+        "default": "./build/settings.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "jobs": [
+        "./build/jobs.d.ts"
+      ],
+      "discord": [
+        "./build/discord.d.ts"
+      ],
+      "schema": [
+        "./build/schema.d.ts"
+      ],
+      "emojis": [
+        "./build/emojis.d.ts"
+      ],
+      "ui": [
+        "./build/ui.d.ts"
+      ],
+      "utils": [
+        "./build/utils.d.ts"
+      ],
+      "settings": [
+        "./build/settings.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint .",
+    "check:package": "attw --pack .",
+    "typecheck": "tsc",
+    "test": "pnpm build && node --test \"tests/**/*.test.cjs\"",
+    "prepublishOnly": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:package"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@guardhq/chalk": "^3.0.0 || ^4.0.0",
+    "@guardhq/framework": "^4.0.0",
+    "discord.js": "^14.29.0",
+    "node-cron": "^4.2.1",
+    "redis": "^6.0.1",
+    "zod": "^4.4.3"
+  },
+  "peerDependenciesMeta": {
+    "@guardhq/framework": {
+      "optional": true
+    },
+    "discord.js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@eslint/js": "^10.0.1",
+    "@guardhq/chalk": "^3.0.0",
+    "@guardhq/framework": "file:../framework",
+    "@types/node": "^24.1.0",
+    "discord.js": "^14.29.0",
+    "eslint": "^10.11.0",
+    "globals": "^17.12.0",
+    "node-cron": "^4.2.1",
+    "redis": "^6.2.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.1",
+    "zod": "^4.4.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guardhq/store.git"
+  },
+  "keywords": [
+    "discord",
+    "discord.js",
+    "discord-bot",
+    "settings",
+    "redis",
+    "prisma",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Aniket (github.com/aniket091)",
+  "homepage": "https://github.com/guardhq/store#readme",
+  "bugs": {
+    "url": "https://github.com/guardhq/store/issues"
+  },
+  "packageManager": "pnpm@11.14.0"
+}
