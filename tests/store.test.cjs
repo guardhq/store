@@ -1,7 +1,7 @@
 const { assertCanPostIn, assertCanSendPings, chunk, chunkString, codeblock, isDiscordError, isImageUrl, memberRoleIds, parseDuration, renderTemplate, titleCase, truncate, withTimeout } = require('../build/utils.cjs');
 const { baseEnv, createConfig, defineBrand, UserError, isUniqueViolation, isUserError, csv, flag, orMissing, withStageDefaults, TimerStore } = require('../build/index.cjs');
-const { branch, countComponents, errorText, frameworkHooks, onOff, replyError, rowNumber } = require('../build/ui.cjs');
-const { confirmDelete, defineAction, defineCollection, defineForm, definePage, defineSettings, RouteStore, SettingsStore } = require('../build/settings.cjs');
+const { branch, countComponents, errorText, frameworkHooks, onOff, replyError, rowNumber, storedButton } = require('../build/ui.cjs');
+const { confirmDelete, defineAction, defineCollection, defineForm, definePage, defineSettings, readFileText, RouteStore, SettingsStore } = require('../build/settings.cjs');
 const { answerExpired, evalCommand, EXPIRED_MESSAGE, markHandled, MessagePipeline, publishCommand, rotateStatus } = require('../build/discord.cjs');
 const { EmojiStore } = require('../build/emojis.cjs');
 const { JobStore } = require('../build/jobs.cjs');
@@ -305,6 +305,60 @@ describe('settings panel', () => {
     assert.deepEqual(values.roles, ['2']);
     await pick(['1'], false);
     assert.deepEqual(values.roles, ['1']);
+  });
+
+  it('only lets a member pick a channel they can post in, or save a message with pings they may send', async () => {
+    const channel = (id, open) => [id, { id, isThread: () => false, permissionsFor: () => ({ has: () => open }), toString: () => `<#${id}>` }];
+    const everyone = { id: 'g', mentionable: false, guild: { id: 'g', ownerId: '9' } };
+    const memberGuild = { id: 'g', ownerId: '9', channels: { cache: new Map([channel('1', true), channel('2', false)]) }, roles: { everyone, cache: new Map() } };
+    const member = { id: '1', guild: memberGuild, permissions: { missing: () => [], has: () => false } };
+    const values = { channel: null, message: null };
+
+    const pick = (id, postable) =>
+      submit((f) => [f.channel('channel', 'Channel', { types: [0], postable })], values, 'cfg:t.c.channel.set:', undefined, { isAnySelectMenu: () => true, member, values: id ? [id] : [] });
+    assert.match((await pick('2', true)).at(-1), /You can't send messages in <#2>/);
+    assert.equal(values.channel, null);
+    await pick('1', true);
+    assert.equal(values.channel, '1');
+    await pick(null, true);
+    assert.equal(values.channel, null);
+    await pick('2', false);
+    assert.equal(values.channel, '2');
+
+    const write = (value, pingable) =>
+      submit((f) => [f.text('message', 'Message', { max: 100, pingable })], values, 'cfg:t.e.message.submit:', { type: ComponentType.TextInput, customId: 'message', value }, { member });
+    await assert.rejects(write('Hi @everyone', true), /\*\*Message\*\* pings @everyone/);
+    assert.equal(values.message, null);
+    await write('Hi all', true);
+    assert.equal(values.message, 'Hi all');
+    await write('Hi @everyone', false);
+    assert.equal(values.message, 'Hi @everyone');
+  });
+
+  it('builds a saved button with no text, or with an emoji the bot lost', () => {
+    const client = { emojis: { cache: new Map() } };
+    const look = (label, emoji) => {
+      const { label: text, emoji: icon } = storedButton(client, 'x', { label, emoji, style: 2 }, 'Ticket').toJSON();
+      return [text, icon?.name];
+    };
+    assert.deepEqual(look('Close', '🔒'), ['Close', '🔒']);
+    assert.deepEqual(look(' ', '🔒'), [undefined, '🔒']);
+    assert.deepEqual(look(null, null), ['Ticket', undefined]);
+    assert.deepEqual(look('', '<:gone:100000000000000004>'), ['Ticket', undefined]);
+  });
+
+  it('gives up on an uploaded file that never finishes downloading', async (t) => {
+    const file = { name: 'a.txt', size: 1, url: 'https://cdn.discordapp.com/a.txt' };
+    const interaction = { fields: { fields: new Map([['file', {}]]), getUploadedFiles: () => ({ first: () => file }) } };
+    const timeout = new AbortController();
+    t.mock.method(AbortSignal, 'timeout', () => timeout.signal);
+    t.mock.method(globalThis, 'fetch', async (_url, { signal }) => ({
+      ok: true,
+      arrayBuffer: () => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))),
+    }));
+    const read = readFileText(interaction, 'file', 1024);
+    setImmediate(() => timeout.abort());
+    await assert.rejects(read, /couldn't download that file/);
   });
 
   it('keeps an emoji whole where a long message is split into lines', async () => {

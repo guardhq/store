@@ -277,6 +277,8 @@ export function readChannel(interaction: ModalSubmitInteraction<'cached'>, id: s
   return interaction.fields.getSelectedChannels(id)?.first() ?? null;
 }
 
+const DOWNLOAD_TIMEOUT_MS = 5_000;
+
 export async function readFileText(
   interaction: ModalSubmitInteraction,
   id: string,
@@ -288,9 +290,10 @@ export async function readFileText(
   if (file.size > maxBytes)
     throw new UserError(`That file is too big. Keep it under ${Math.floor(maxBytes / 1024)} KB.`);
 
-  const response = await fetch(file.url).catch(() => null);
-  if (!response?.ok) throw new UserError("I couldn't download that file. Try again.");
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const response = await fetch(file.url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) }).catch(() => null);
+  const body = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
+  if (!body) throw new UserError("I couldn't download that file. Try again.");
+  const buffer = Buffer.from(body);
   if (buffer.byteLength > maxBytes)
     throw new UserError(`That file is too big. Keep it under ${Math.floor(maxBytes / 1024)} KB.`);
   return { name: file.name, text: buffer.toString('utf8'), bytes: buffer };

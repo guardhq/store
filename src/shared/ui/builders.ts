@@ -1,5 +1,6 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type MessageActionRowComponentBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client, type MessageActionRowComponentBuilder } from 'discord.js';
 import { uiEmojis } from '../../emojis/EmojiStore';
+import { usableEmoji } from '../utils/discord';
 import { truncate } from '../utils/strings';
 
 
@@ -22,6 +23,20 @@ export function button(
     .setStyle(options.style ?? ButtonStyle.Secondary)
     .setDisabled(options.disabled ?? false);
   if (options.emoji) builder.setEmoji(options.emoji);
+  return builder;
+}
+
+export function storedButton(
+  client: Client,
+  customId: string,
+  look: { label: string | null; emoji: string | null; style: number },
+  fallback: string,
+) {
+  const builder = new ButtonBuilder().setCustomId(customId).setStyle(look.style as ButtonStyle);
+  const emoji = usableEmoji(client, look.emoji);
+  const label = look.label?.trim() || (emoji ? null : fallback);
+  if (emoji) builder.setEmoji(emoji);
+  if (label) builder.setLabel(truncate(label, 80));
   return builder;
 }
 

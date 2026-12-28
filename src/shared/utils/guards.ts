@@ -80,14 +80,14 @@ export function assertCanSendPings(member: GuildMember, template: string | null,
   if (!template) return;
   if (templateNeedsMentionEveryone(template) && !memberCanPingRole(member, member.guild.roles.everyone)) {
     throw new UserError(
-      `The **${label}** message pings @everyone or @here: only members with **Mention Everyone** can save that.`,
+      `**${label}** pings @everyone or @here: only members with **Mention Everyone** can save that.`,
     );
   }
   for (const [, roleId] of template.matchAll(/<@&(\d+)>/g)) {
     const role = member.guild.roles.cache.get(roleId!);
     if (role && !memberCanPingRole(member, role)) {
       throw new UserError(
-        `The **${label}** message pings ${role}, which isn't mentionable. ` +
+        `**${label}** pings ${role}, which isn't mentionable. ` +
           'Only members with **Mention Everyone** can save that.',
       );
     }

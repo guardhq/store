@@ -1,10 +1,10 @@
 import { type ButtonBuilder, ChannelType, MessageActionRowComponentBuilder, SectionBuilder, StringSelectMenuBuilder } from 'discord.js';
 import { colorField, existingIds, ID_LIST_EMOJIS, idListBlock, idsMenu, modal, modalActions, readColor, toggleIds } from '../../blocks';
 import type { ChangeOptions, FieldDef, FieldHost, FieldOptions, ListKey, PingOptions, TextKey } from '../types';
+import { assertCanPingRoles, assertCanPostIn, capitalize, emojiObject, truncate } from '../../../shared/utils';
 import { actionButton, itemRow, navButtons, openButton, text, view, ViewItem, withEmoji } from '../../view';
 import { acknowledge, defineAction, definePage, Page, PanelContext, RenderContext } from '../../panel';
 import { change, Choice, defineField, fieldLine, hintOf, saveAndReact, savePick } from './shared';
-import { assertCanPingRoles, capitalize, emojiObject, truncate } from '../../../shared/utils';
 import { branch, mentionList } from '../../../shared/ui';
 import { emojis, presetColors } from '../../theme';
 import { UserError } from '../../../shared/errors';
@@ -291,7 +291,7 @@ export function idListField<T>(
 }
 
 export type ChannelOptions<T> = FieldOptions<T> &
-  ChangeOptions<T, string | null> & { types: ChannelType[]; required?: boolean; placeholder?: string };
+  ChangeOptions<T, string | null> & { types: ChannelType[]; required?: boolean; placeholder?: string; postable?: boolean };
 
 export function channelPickField<T>(key: TextKey<T>, label: string, options: ChannelOptions<T>): FieldDef<T> {
   return defineField(key, label, options, (host) => {
@@ -305,6 +305,7 @@ export function channelPickField<T>(key: TextKey<T>, label: string, options: Cha
         async (current) => {
           if (!picked && options.required) throw new UserError(`Pick a channel for **${label}**.`);
           if (picked === current[key]) return {};
+          if (options.postable) assertCanPostIn(ctx.member, picked);
           const toggled = picked && !current[key] ? await host.links.enable.get(key)?.(current, ctx) : {};
           return { ...(await change(key, picked, current, ctx, options)), ...toggled };
         },

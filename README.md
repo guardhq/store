@@ -122,8 +122,8 @@ readonly settingsSection = defineSection<SettingsOf<'welcome'>>({
   store: featureStore('welcome'),
   fields: (f) => [
     f.toggle('enabled', 'Welcome Messages', { placement: 'header' }),
-    f.channel('channelId', 'Channel', { types: [ChannelType.GuildText] }),
-    f.text('message', 'Message', { max: 2000, paragraph: true }),
+    f.channel('channelId', 'Channel', { types: [ChannelType.GuildText], postable: true }),
+    f.text('message', 'Message', { max: 2000, paragraph: true, pingable: true }),
   ],
 });
 ```
@@ -147,7 +147,9 @@ export default settingsComponent(); // components/settings.ts
 
 - `defineSettings` also takes `permission` (Manage Server by default), `colors`, and `texts`.
 - `f.emoji` only takes an emoji the bot can use, and `f.buttonLook` edits a button's label, emoji, and color in one modal.
-- Set `pingable: true` on a role picker whose roles the bot pings. Members can then only add roles they may ping themselves.
+- Set `pingable: true` on a role picker whose roles the bot pings. Members can then only add roles they may ping themselves. On an `f.text`, it does the same for the pings typed in the message.
+- Set `postable: true` on an `f.channel` the bot posts in. Members can then only pick a channel they can post in themselves.
+- Build a button saved with `f.buttonLook` with `storedButton` from `@guardhq/store/ui`. It still works when the text was cleared or the emoji was deleted.
 - Use `defineCollection` for lists, like tags or menus, and `f.custom` for a field you draw yourself.
 - A greyed-out button can still be pressed on an old panel. Forms and collections check this themselves. For your own actions, use `guarded(route, allows)`.
 
@@ -166,7 +168,7 @@ $ pnpm emojis sync <dev|prod>   # uploads them, with --replace and --prune if yo
 
 
 ## 🛡️ Pings
-`renderTemplate` only lets a ping through if it's typed in the template, or comes from a variable named `mention` or ending in `.mention`. A nickname can't ping a role or everyone. Before saving a template, check what's typed in it with `assertCanSendPings`.
+`renderTemplate` only lets a ping through if it's typed in the template, or comes from a variable named `mention` or ending in `.mention`. A nickname can't ping a role or everyone. `pingable: true` checks what's typed in a setting. Anywhere else, use `assertCanSendPings` before you save the template.
 
 
 ## 👑 Developer Commands

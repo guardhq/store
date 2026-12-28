@@ -4,7 +4,7 @@ import { customId, defineAction, definePage, type Page, pageLink, type Route } f
 import { BotModule, type ModuleContext } from '../modules/BotModule';
 import { categoryRoute, type SettingsSection } from './forms/form';
 import { emojis, settingsCategories } from './theme';
-import { branch, button } from '../shared/ui';
+import { branch, button, onOff } from '../shared/ui';
 import { truncate } from '../shared/utils';
 import { RouteStore } from './RouteStore';
 import { brand } from '../shared/brand';
@@ -61,7 +61,7 @@ export class SettingsModule extends BotModule {
 
 function sectionEntry(section: SettingsSection, status: boolean | null, summary: string) {
   const name = withEmoji(section.emoji, `**${section.title}**`);
-  const lines = [...(status === null ? [] : [status ? '**On**' : '**Off**']), summary.split('\n')[0]!];
+  const lines = [...(status === null ? [] : [onOff(status)]), summary.split('\n')[0]!];
   return new SectionBuilder()
     .addTextDisplayComponents(text([name, branch(lines)].join('\n')))
     .setButtonAccessory(openButton(section.page));

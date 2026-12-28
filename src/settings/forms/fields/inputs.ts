@@ -1,8 +1,8 @@
 import { checkboxField, colorField, existingIds, modal, modalActions, radioField, readCheckboxes, readColor, readRadio, readRole, readRoles, readSelect, readSelectValues, readText, roleField, rolesField, selectField, textField, withNote } from '../../blocks';
 import { capitalize, formatDuration, formatDurationInput, inlineCode, parseDuration, Seconds, splitList, truncate } from '../../../shared/utils';
 import type { ChangeOptions, FieldDef, InputFieldDef, InputOptions, InputSpec, ListKey, NumberKey, PingOptions, TextKey } from '../types';
+import { assertAssignableRole, assertCanPingRoles, assertCanSendPings, assertUsableEmoji } from '../../../shared/utils/guards';
 import { activeInputs, change, Choice, choiceLabel, defineField, fieldLine, pageAfter, saveAndReact } from './shared';
-import { assertAssignableRole, assertCanPingRoles, assertUsableEmoji } from '../../../shared/utils/guards';
 import type { ModalContext, PanelContext, RenderContext } from '../../panel';
 import { editButton, messageBlock } from '../../view';
 import { UserError } from '../../../shared/errors';
@@ -177,6 +177,7 @@ export function durationField<T>(key: NumberKey<T>, label: string, options: Dura
 }
 
 export type TextOptions<T> = InputOptions<T> &
+  PingOptions &
   ChangeOptions<T, string | null> & {
     max: number;
     min?: number;
@@ -209,6 +210,7 @@ export function textInputField<T>(key: TextKey<T>, label: string, options: TextO
           throw new UserError(`**${label}** needs at least ${options.min} characters.`);
         if (value !== null && value.length > options.max)
           throw new UserError(`**${label}** can be up to ${options.max} characters.`);
+        if (options.pingable) assertCanSendPings(ctx.member, value, label);
         return change(key, value, current, ctx, options);
       },
       display: (values) => {
@@ -222,7 +224,7 @@ export function textInputField<T>(key: TextKey<T>, label: string, options: TextO
   );
 }
 
-export type EmojiOptions<T> = Omit<TextOptions<T>, 'max' | 'min' | 'paragraph' | 'format'>;
+export type EmojiOptions<T> = Omit<TextOptions<T>, 'max' | 'min' | 'paragraph' | 'format' | 'pingable'>;
 
 export function emojiInputField<T>(key: TextKey<T>, label: string, options: EmojiOptions<T>): InputFieldDef<T> {
   return textInputField(key, label, {
